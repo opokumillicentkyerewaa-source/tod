@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <link rel="stylesheet" href="todo.css">
+
+
+<body>
+
+ <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-tasks"></i> Todo List</h1>
+            <p>Stay organized and get things done</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-row">
+                <input type="text" id="todoInput" placeholder="Add a new task...">
+                <button id="addBtn">Add Task</button>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="total-tasks">Total: <span id="totalCount">0</span></div><br>
+            <div class="completed-tasks">Completed: <span id="completedCount">0</span></div><br>
+            <div class="pending-tasks">Pending: <span id="pendingCount">0</span></div><br>
+        </div>
+        
+        <div class="todo-list" id="todoList">
+            <!-- Todo items will be added here dynamically -->
+            <div class="empty-state" id="emptyState">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>No tasks yet</h3>
+                <p>Add a task using the input above</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Click on a task to mark as completed • Click <i class="fas fa-trash"></i> to delete</p>
+            <button id="addBtn">delete  task</button>
+        </div>
+    </div>
+</div>
+<script >
+    const todoInput = document.getElementById('todoInput');
+    const addBtn = document.getElementById('addBtn'); 
+    const todoList = document.getElementById('todoList');
+    const emptyState = document.getElementById('emptyState');
+    const totalCount = document.getElementById('totalCount');
+    const completedCount = document.getElementById('completedCount');
+    const pendingCount = document.getElementById('pendingCount');
+
+ const newTodoList = JSON.parse(localStorage.getItem('todos')) || [];
+    function init (){
+        if(e){
+            e.preventDefault();
+            container.addEventListener('submit', function(event) {
+            event.preventDefault();
+            });
+            addBtn.addEventListener('click', addTodo);
+                todoInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        addTodo();
+                    }
+                });
+            
+        }
+
+    }
+
+  function addTodo (){
+    const taskText = todoInput.value.trim();
+    if (taskText === ''){
+        alert('Please enter a task.');
+        return;
+    };
+
+    const newTodo ={
+        id : Date.now(),
+        text : taskText,
+        isCompleted : false,
+        createdAt : new Date().toString()
+    }
+
+    newTodoList.push(newTodo);
+    newTodoList.save();
+    renderTodoList();
+
+    // Create todo item element
+    const todoItem = document.createElement('div');
+    todoItem.className = 'todo-item';
+    todoItem.innerHTML = `
+        <span class="task-text">${taskText}</span>
+        <i class="fas fa-trash delete-btn"></i>
+    `;
+
+    // todoItem.querySelector('.task-text').addEventListener('click', function() {
+    //     this.classList.toggle('completed');
+    //     updateStats();
+    // });
+
+    // todoItem.querySelector('.delete-btn').addEventListener('click', function() {
+    //     todoList.removeChild(todoItem);
+    //     updateStats();
+    //     checkEmptyState();
+    // });
+
+    todoList.appendChild(todoItem);
+    todoInput.value = '';
+    updateStats();
+    checkEmptyState();
+  }
+
+
+  function deleteTodo(id) {
+    const index = newTodoList.findIndex(todo => todo.id === id);
+    if (index !== -1) {
+        newTodoList.splice(index, 1);
+        newTodoList.save();
+        renderTodoList();
+    }
+}
+
+
+</script>
+</body>
+</html>
